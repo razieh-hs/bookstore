@@ -10,8 +10,8 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        // 👑 ادمین
-        User::updateOrCreate(
+        
+        User::firstOrCreate(
             ['email' => 'admin@bookstore.test'],
             [
                 'name' => 'مدیر کتابستان',
@@ -22,8 +22,7 @@ class AdminUserSeeder extends Seeder
             ]
         );
 
-        // 👤 کاربر عادی نمونه
-        User::updateOrCreate(
+        User::firstOrCreate(
             ['email' => 'user@example.com'],
             [
                 'name' => 'کاربر کتابستان',
@@ -34,7 +33,7 @@ class AdminUserSeeder extends Seeder
             ]
         );
 
-        $this->command->info('✅ کاربران ساخته شدند:');
+        $this->command->info('✅ کاربران آماده هستند:');
         $this->command->info('   👑 ادمین: admin@bookstore.test / admin123');
         $this->command->info('   👤 کاربر: user@example.com / user123');
     }
