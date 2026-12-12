@@ -19,11 +19,14 @@ class User extends Authenticatable
         'phone',
         'avatar',
         'bio',
+        'security_question',
+        'security_answer',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
+        'security_answer',
     ];
 
     protected $casts = [
@@ -50,5 +53,15 @@ class User extends Authenticatable
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class);
+    }
+
+    public function behaviors(): HasMany
+    {
+        return $this->hasMany(UserBehavior::class);
+    }
+
+    public function excludedBooks(): HasMany
+    {
+        return $this->hasMany(UserExcludedBook::class);
     }
 }

@@ -3,7 +3,6 @@
 
 @section('content')
 <div class="auth-page">
-
     <div class="auth-visual">
         <div class="auth-bg"></div>
         <div class="auth-visual-content">
@@ -11,32 +10,13 @@
                 <span class="logo-icon">📚</span>
                 <span class="logo-text">کتابستان</span>
             </div>
-
-            <h1 class="auth-title">
-                به <span class="hl">کتابستان</span> خوش آمدی
-            </h1>
-            <p class="auth-desc">
-                جایی که هر کتاب، یک دنیای تازه است. وارد شو و سفر ادبی خودت رو شروع کن.
-            </p>
-
+            <h1 class="auth-title">به <span class="hl">کتابستان</span> خوش آمدی</h1>
+            <p class="auth-desc">جایی که هر کتاب، یک دنیای تازه است. وارد شو و سفر ادبی خودت رو شروع کن.</p>
             <div class="floating-books">
-                <div class="float-book" style="background:linear-gradient(160deg,#b91c1c,#d97706);animation-delay:0s">
-                    <span>📖</span>
-                </div>
-                <div class="float-book" style="background:linear-gradient(160deg,#6d28d9,#be185d);animation-delay:.5s">
-                    <span>📕</span>
-                </div>
-                <div class="float-book" style="background:linear-gradient(160deg,#0d9488,#0284c7);animation-delay:1s">
-                    <span>📗</span>
-                </div>
-                <div class="float-book" style="background:linear-gradient(160deg,#d97706,#b91c1c);animation-delay:1.5s">
-                    <span>📘</span>
-                </div>
-                <div class="float-book" style="background:linear-gradient(160deg,#be185d,#6d28d9);animation-delay:2s">
-                    <span>📙</span>
-                </div>
+                <div class="float-book" style="background:linear-gradient(160deg,#b91c1c,#d97706);animation-delay:0s"><span>📖</span></div>
+                <div class="float-book" style="background:linear-gradient(160deg,#6d28d9,#be185d);animation-delay:.5s"><span>📕</span></div>
+                <div class="float-book" style="background:linear-gradient(160deg,#0d9488,#0284c7);animation-delay:1s"><span>📗</span></div>
             </div>
-
             <div class="auth-quote">
                 <div class="quote-mark">"</div>
                 <p>کتاب، آینه‌ای است که روح را نشان می‌دهد.</p>
@@ -54,14 +34,14 @@
             </div>
 
             @if($errors->any())
-                <div class="form-error">
-                    ⚠️ {{ $errors->first() }}
-                </div>
+                <div class="form-error">⚠️ {{ $errors->first() }}</div>
+            @endif
+            @if(session('success'))
+                <div class="alert-success" style="margin-bottom:20px">✅ {{ session('success') }}</div>
             @endif
 
             <form action="{{ route('login.post') }}" method="POST">
                 @csrf
-
                 <div class="form-group">
                     <label>ایمیل</label>
                     <div class="input-icon">
@@ -70,7 +50,7 @@
                     </div>
                 </div>
 
-                               <div class="form-group">
+                <div class="form-group">
                     <label>رمز عبور</label>
                     <div class="input-icon" style="position:relative">
                         <span class="ico">🔑</span>
@@ -84,27 +64,19 @@
                         <input type="checkbox" name="remember">
                         <span>مرا به خاطر بسپار</span>
                     </label>
-                    <a href="#" class="forgot">فراموشی رمز؟</a>
+                    <a href="{{ route('password.request') }}" class="forgot">فراموشی رمز؟</a>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-lg auth-btn">
-                    📚 ورود به کتابستان
-                </button>
+                <button type="submit" class="btn btn-primary btn-lg auth-btn">📚 ورود به کتابستان</button>
 
-                <div class="divider">
-                    <span>یا</span>
-                </div>
-
-                <a href="{{ route('register') }}" class="btn btn-ghost btn-lg auth-btn">
-                    ✨ ساخت حساب جدید
-                </a>
+                <div class="divider"><span>یا</span></div>
+                <a href="{{ route('register') }}" class="btn btn-ghost btn-lg auth-btn">✨ ساخت حساب جدید</a>
             </form>
 
             <div class="form-footer">
-                با ورود، <a href="#">قوانین و مقررات</a> کتابستان را می‌پذیرید.
+                با ورود، <a href="{{ route('terms') }}">قوانین و مقررات</a> کتابستان را می‌پذیرید.
             </div>
         </div>
     </div>
-
 </div>
 @endsection

@@ -47,11 +47,12 @@
     <a href="{{ route('profile.returns') }}">🔄 مرجوعی‌های من</a>
     <a href="{{ route('profile.comments') }}">💬 نظرات من</a>
     <a href="{{ route('profile.messages') }}">📩 پیام‌های من</a>
+    <a href="{{ route('profile.wishlist') }}">❤️ علاقه‌مندی‌های من</a>
     <a href="{{ route('profile.edit') }}">✏️ ویرایش پروفایل</a>
     @if(auth()->user()->is_admin)
         <a href="{{ route('admin.dashboard') }}">👑 پنل ادمین</a>
     @endif
-    <form action="{{ route('logout') }}" method="POST">
+    <form action="{{ route('logout') }}" method="POST" onsubmit="localStorage.removeItem('cart');">
         @csrf
         <button type="submit" class="logout-btn">🚪 خروج</button>
     </form>

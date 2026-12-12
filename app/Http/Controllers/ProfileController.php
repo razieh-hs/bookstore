@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Order;
 use App\Models\Comment;
 use App\Models\Message;
+use App\Models\Book;
+use App\Models\UserBehavior;
 
 class ProfileController extends Controller
 {
@@ -26,13 +28,25 @@ class ProfileController extends Controller
         $pendingReturns = \App\Models\ReturnRequest::where('user_id', $user->id)
             ->where('status', 'pending')
             ->count();
+            
         $unreadReplies = Message::where('user_id', $user->id)
             ->where('status', 'replied')
+            ->where('replied_at', '>=', now()->subDays(7))
+            ->count();
+
+        // محاسبه تعداد کتاب‌های علاقه‌مندی
+        $wishlistCount = UserBehavior::where('user_id', $user->id)
+            ->whereIn('action', ['wishlist_add', 'wishlist_remove'])
+            ->whereNotNull('book_id')
+            ->selectRaw('book_id, SUM(weight) as total_weight')
+            ->groupBy('book_id')
+            ->havingRaw('SUM(weight) > 0')
+            ->get()
             ->count();
 
         return view('profile.index', compact(
             'user', 'orders', 'myComments', 'commentsCount', 'avgRating',
-            'purchasedCount', 'pendingReturns', 'unreadReplies'
+            'purchasedCount', 'pendingReturns', 'unreadReplies', 'wishlistCount'
         ));
     }
 
@@ -87,5 +101,26 @@ class ProfileController extends Controller
     {
         $messages = Message::where('user_id', auth()->id())->latest()->get();
         return view('profile.messages', compact('messages'));
+    }
+
+    public function wishlist()
+    {
+        $wishlistRows = UserBehavior::where('user_id', auth()->id())
+            ->whereIn('action', ['wishlist_add', 'wishlist_remove'])
+            ->whereNotNull('book_id')
+            ->selectRaw('book_id, SUM(weight) as total_weight, MAX(created_at) as last_seen')
+            ->groupBy('book_id')
+            ->havingRaw('SUM(weight) > 0')
+            ->orderByDesc('last_seen')
+            ->get();
+
+        $wishlistIds = $wishlistRows->pluck('book_id')->toArray();
+        
+        $books = Book::with('author')
+            ->whereIn('id', $wishlistIds)
+            ->get()
+            ->sortBy(fn($b) => array_search($b->id, $wishlistIds));
+
+        return view('profile.wishlist', compact('books'));
     }
 }

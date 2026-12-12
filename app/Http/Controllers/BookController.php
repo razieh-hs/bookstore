@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Book;
 use App\Models\Author;
+use App\Services\RecommenderService;
+use App\Services\BehaviorTrackingService;
 
 class BookController extends Controller
 {
@@ -45,6 +47,15 @@ class BookController extends Controller
 
         $books = $query->get();
 
+        if ($q = trim($request->get('q', ''))) {
+            $books = $books->sortByDesc(function ($book) use ($q) {
+                $score = 0;
+                if (mb_strpos($book->title, $q) !== false) $score += 100;
+                if (mb_strpos($book->author->name ?? '', $q) !== false) $score += 50;
+                return $score;
+            });
+        }
+
         return view('books.index', [
             'books' => $books,
             'genres' => self::genres(),
@@ -55,11 +66,11 @@ class BookController extends Controller
     {
         $book = Book::with('author')->findOrFail($id);
 
-        $similar = Book::with('author')
-            ->where('genre', $book->genre)
-            ->where('id', '!=', $book->id)
-            ->take(4)
-            ->get();
+        (new BehaviorTrackingService())->track('view', $book->id);
+
+        $recommender = new RecommenderService();
+        $recommender->build();
+        $similar = $recommender->similarToBook($book->id, 4);
 
         $comments = \App\Models\Comment::where('book_id', $id)->with('user')->latest()->get();
         $avgRating = $comments->avg('rating') ?: $book->rating;

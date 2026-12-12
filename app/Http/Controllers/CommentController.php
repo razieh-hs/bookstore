@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Comment;
+use App\Services\BehaviorTrackingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -22,6 +23,8 @@ class CommentController extends Controller
             'body' => $data['body'],
             'rating' => $data['rating'],
         ]);
+
+        (new BehaviorTrackingService())->trackComment(Auth::id(), $data['book_id'], (int) $data['rating']);
 
         return back()->with('success', 'نظرت با موفقیت ثبت شد. ممنون! 🌟');
     }

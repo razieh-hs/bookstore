@@ -70,10 +70,12 @@
     </div>
 </div>
 
+<!-- Modal افزودن کتاب -->
 <div class="modal-overlay" id="addBookModal" onclick="closeModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()" style="max-width:600px">
         <div class="modal-header"><h3>➕ افزودن کتاب</h3><button class="close-btn" onclick="closeModal()">✕</button></div>
-        <form action="{{ route('admin.books.store') }}" method="POST">
+        <!-- اضافه شدن enctype -->
+        <form action="{{ route('admin.books.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="modal-body">
                 <div class="form-grid">
@@ -88,6 +90,7 @@
                     <div class="form-group"><label>قیمت</label><input type="number" name="price" required></div>
                     <div class="form-group"><label>امتیاز</label><input type="number" step="0.1" name="rating" value="4.5" required></div>
                     <div class="form-group"><label>ناشر</label><input type="text" name="publisher" required></div>
+                    <div class="form-group full"><label>عکس جلد (اختیاری)</label><input type="file" name="cover" accept="image/*" style="padding:10px; border:1px solid #ddd; border-radius:8px; width:100%"></div>
                     <div class="form-group full"><label>توضیحات</label><textarea name="desc" required></textarea></div>
                     <input type="hidden" name="reviews" value="0">
                     <input type="hidden" name="year" value="1403">
@@ -102,7 +105,7 @@
 <div class="modal-overlay" id="editBookModal" onclick="closeModal(event)">
     <div class="modal-box" onclick="event.stopPropagation()" style="max-width:600px">
         <div class="modal-header"><h3>✏️ ویرایش کتاب</h3><button class="close-btn" onclick="closeModal()">✕</button></div>
-        <form id="editBookForm" method="POST">
+        <form id="editBookForm" method="POST" enctype="multipart/form-data">
             @csrf @method('PUT')
             <div class="modal-body">
                 <div class="form-grid">
@@ -116,6 +119,11 @@
                     <div class="form-group"><label>قیمت</label><input type="number" name="price" id="edit_price" required></div>
                     <div class="form-group"><label>امتیاز</label><input type="number" step="0.1" name="rating" id="edit_rating" required></div>
                     <div class="form-group"><label>ناشر</label><input type="text" name="publisher" id="edit_publisher" required></div>
+                    <div class="form-group full">
+                        <label>عکس جلد جدید (خالی بگذارید تا عکس قبلی بماند)</label>
+                        <input type="file" name="cover" accept="image/*" style="padding:10px; border:1px solid #ddd; border-radius:8px; width:100%">
+                        <small id="current_cover_text" style="color: var(--text-muted); margin-top: 5px; display: block;"></small>
+                    </div>
                     <div class="form-group full"><label>توضیحات</label><textarea name="desc" id="edit_desc" required></textarea></div>
                     <input type="hidden" name="reviews" id="edit_reviews">
                     <input type="hidden" name="year" id="edit_year">
@@ -145,6 +153,14 @@
         document.getElementById('edit_reviews').value = book.reviews;
         document.getElementById('edit_year').value = book.year;
         document.getElementById('edit_pages').value = book.pages;
+        
+        let coverText = document.getElementById('current_cover_text');
+        if (book.cover) {
+            coverText.innerHTML = 'عکس فعلی: ' + book.cover;
+        } else {
+            coverText.innerHTML = 'این کتاب در حال حاضر عکس ندارد.';
+        }
+
         openModal('editBookModal');
     }
 </script>

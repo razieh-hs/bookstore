@@ -3105,7 +3105,6 @@ $authors = array_merge($authors, $iranianAuthors);
             ['id'=>'b13','title'=>'ایمان بیاوریم به آغاز فصل سرد','author'=>'ffarokhzad','genre'=>'شعر','price'=>150000,'rating'=>4.8,'reviews'=>980,'year'=>1352,'pages'=>110,'publisher'=>'مروارید','desc'=>'آخرین مجموعه فروغ.'],
             ['id'=>'b14','title'=>'ققنوس در باران','author'=>'ashamlou','genre'=>'شعر','price'=>165000,'rating'=>4.8,'reviews'=>550,'year'=>1338,'pages'=>140,'publisher'=>'نگاه','desc'=>'یکی از مجموعه‌های مهم شعر شاملو.'],
             ['id'=>'b15','title'=>'تولدی دیگر','author'=>'ffarokhzad','genre'=>'شعر','price'=>160000,'rating'=>4.9,'reviews'=>840,'year'=>1342,'pages'=>130,'publisher'=>'مروارید','desc'=>'شاهکار فروغ.'],
-            ['id'=>'b16','title'=>'دیوار','author'=>'ffarokhzad','genre'=>'شعر','price'=>140000,'rating'=>4.7,'reviews'=>620,'year'=>1335,'pages'=>100,'publisher'=>'امیرکبیر','desc'=>'دومین مجموعه فروغ.'],
             ['id'=>'b17','title'=>'عصیان','author'=>'ffarokhzad','genre'=>'شعر','price'=>145000,'rating'=>4.6,'reviews'=>480,'year'=>1337,'pages'=>110,'publisher'=>'امیرکبیر','desc'=>'سومین مجموعه فروغ.'],
             ['id'=>'b18','title'=>'عزاداران بیل','author'=>'ghsaedi','genre'=>'داستان کوتاه','price'=>195000,'rating'=>4.6,'reviews'=>430,'year'=>1343,'pages'=>160,'publisher'=>'بیدگل','desc'=>'هشت داستان کوتاه از وحشت و طنز سیاه.'],
             ['id'=>'b19','title'=>'حاجی آقا','author'=>'hdayat','genre'=>'داستان کوتاه','price'=>165000,'rating'=>4.4,'reviews'=>290,'year'=>1324,'pages'=>120,'publisher'=>'امیرکبیر','desc'=>'طنزی تلخ از یک تاجر ریاکار.'],
@@ -3233,7 +3232,7 @@ $authors = array_merge($authors, $iranianAuthors);
 
         ];
 
-        foreach ($authors as &$a) {
+               foreach ($authors as &$a) {
             if (isset($expandedAuthors[$a['id']])) {
                 $a = array_merge($a, $expandedAuthors[$a['id']]);
             }
@@ -3247,17 +3246,32 @@ $authors = array_merge($authors, $iranianAuthors);
                 $validAuthors[] = $a;
             }
         }
-         $validBooks = [];
-foreach ($books as $b) {
-    $authorIsValid = collect($validAuthors)->contains('id', $b['author']);
-    if (!$authorIsValid) continue;
 
-    if (File::exists(public_path("images/books/{$b['id']}.jpg"))) {
-        $b['cover'] = "/images/books/{$b['id']}.jpg";
-        $validBooks[] = $b;
-     }
+             $validBooks = [];
+        $seenImageHashes = [];
 
-}
+        foreach ($books as $b) {
+            $authorIsValid = collect($validAuthors)->contains('id', $b['author']);
+            if (!$authorIsValid) continue;
+
+            $imagePath = public_path("images/books/{$b['id']}.jpg");
+            
+            if (File::exists($imagePath)) {
+                $hash = md5_file($imagePath);
+                
+                if (isset($seenImageHashes[$hash])) {
+                    $b['cover'] = null; 
+                } else {
+                    $seenImageHashes[$hash] = true;
+                    $b['cover'] = "/images/books/{$b['id']}.jpg";
+                }
+                
+                $validBooks[] = $b;
+            } else {
+                $b['cover'] = null;
+                $validBooks[] = $b;
+            }
+        }
 
         foreach ($validAuthors as $a) {
             Author::updateOrCreate(['id' => $a['id']], $a);
@@ -3266,10 +3280,20 @@ foreach ($books as $b) {
         foreach ($validBooks as $b) {
             $b['author_id'] = $b['author'];
             unset($b['author']);
-            $b['desc_long'] = $descriptions[$b['id']] ?? null;
+            
+            $descData = \App\BookDescriptions::getOrGenerate($b['id'], $b['title']);
+            
+            $b['desc'] = $descData['desc'] ?? ($b['desc'] ?? 'توضیحات کوتاه در دسترس نیست.');
+            $b['desc_long'] = $descData['desc_long']; 
+            
             Book::updateOrCreate(['id' => $b['id']], $b);
         }
-        
+
+        foreach ($validAuthors as $a) {
+            $realCount = Book::where('author_id', $a['id'])->count();
+            Author::where('id', $a['id'])->update(['works' => $realCount]);
+        }
+
         echo "تعداد نویسنده‌های معتبر با عکس: " . count($validAuthors) . "\n";
         echo "تعداد کتاب‌های معتبر با عکس: " . count($validBooks) . "\n";
     }

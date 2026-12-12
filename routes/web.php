@@ -15,6 +15,8 @@ use App\Http\Controllers\AdminAuthorController;
 use App\Http\Controllers\AdminReturnController;
 use App\Http\Controllers\ReturnRequestController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\BehaviorController;
+use App\Http\Controllers\ExcludeBookController;
 
 Route::get('/', [BookController::class, 'home'])->name('home');
 Route::get('/books', [BookController::class, 'index'])->name('books.index');
@@ -27,13 +29,25 @@ Route::get('/support', [SupportController::class, 'index'])->name('support.index
 Route::post('/support', [SupportController::class, 'storeMessage'])->name('support.store');
 Route::get('/recommendations', [RecommendationController::class, 'index'])->name('recommendations.index');
 
+Route::get('/terms', function () {
+    return view('terms');
+})->name('terms');
+
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login')->middleware('guest');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register')->middleware('guest');
 Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request')->middleware('guest');
+Route::post('/forgot-password', [AuthController::class, 'checkEmailForReset'])->name('password.email')->middleware('guest');
+Route::get('/security-question', [AuthController::class, 'showSecurityQuestion'])->name('password.security')->middleware('guest');
+Route::post('/security-question', [AuthController::class, 'verifySecurityAnswer'])->name('password.verify')->middleware('guest');
+Route::get('/reset-password', [AuthController::class, 'showResetPassword'])->name('password.reset')->middleware('guest');
+Route::post('/reset-password', [AuthController::class, 'updatePassword'])->name('password.update')->middleware('guest');
+
 Route::middleware('auth')->group(function () {
+    Route::get('/profile/wishlist', [ProfileController::class, 'wishlist'])->name('profile.wishlist');
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
     Route::get('/cart/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
     Route::post('/cart/pay', [CartController::class, 'pay'])->name('cart.pay');
@@ -53,11 +67,13 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/comments', [CommentController::class, 'store'])->name('comments.store');
     Route::delete('/comments/{id}', [CommentController::class, 'destroy'])->name('comments.destroy');
+
+    Route::post('/track-behavior', [BehaviorController::class, 'track'])->name('track.behavior');
+    Route::post('/exclude-book', [ExcludeBookController::class, 'toggle'])->name('exclude.book');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
-
     Route::get('/books', [AdminBookController::class, 'index'])->name('books');
     Route::post('/books', [AdminBookController::class, 'store'])->name('books.store');
     Route::put('/books/{id}', [AdminBookController::class, 'update'])->name('books.update');
@@ -87,3 +103,5 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/messages/{id}/reply', [AdminController::class, 'replyMessage'])->name('messages.reply');
     Route::delete('/messages/{id}', [AdminController::class, 'destroyMessage'])->name('messages.destroy');
 });
+
+

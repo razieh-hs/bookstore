@@ -15,20 +15,21 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
-public function replyMessage(Request $request, $id)
-{
-    $request->validate([
-        'admin_reply' => 'required|string|min:2',
-    ]);
+    public function replyMessage(Request $request, $id)
+    {
+        $request->validate([
+            'admin_reply' => 'required|string|min:2',
+        ]);
 
-    $message = Message::findOrFail($id);
-    $message->admin_reply = $request->admin_reply;
-    $message->status = 'replied';
-    $message->replied_at = now();
-    $message->save();
+        $message = Message::findOrFail($id);
+        $message->admin_reply = $request->admin_reply;
+        $message->status = 'replied';
+        $message->replied_at = now();
+        $message->save();
 
-    return back()->with('success', 'پاسخ با موفقیت ثبت شد.');
-}
+        return back()->with('success', 'پاسخ با موفقیت ثبت شد.');
+    }
+
     public function dashboard()
     {
         return view('admin.dashboard', [
@@ -80,7 +81,13 @@ public function replyMessage(Request $request, $id)
             'is_admin' => 'nullable',
         ]);
 
-        $data['is_admin'] = $request->has('is_admin');
+        $newIsAdmin = $request->has('is_admin');
+
+        if ($user->id === Auth::id() && !$newIsAdmin) {
+            return back()->with('error', 'نمی‌تونی دسترسی ادمین رو از خودت بگیری!');
+        }
+
+        $data['is_admin'] = $newIsAdmin;
 
         if ($request->filled('password')) {
             $request->validate(['password' => 'min:6']);

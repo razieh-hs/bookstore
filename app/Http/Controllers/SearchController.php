@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Book;
 use App\Models\Author;
+use App\Services\BehaviorTrackingService;
 
 class SearchController extends Controller
 {
@@ -12,11 +13,12 @@ class SearchController extends Controller
     {
         $q = trim($request->get('q', ''));
 
-        $books = collect();
+        $directBooks = collect();
+        $relatedBooks = collect();
         $authors = collect();
 
         if ($q !== '') {
-            $books = Book::with('author')
+            $allBooks = Book::with('author')
                 ->where(function ($sub) use ($q) {
                     $sub->where('title', 'like', "%{$q}%")
                         ->orWhere('desc', 'like', "%{$q}%")
@@ -25,8 +27,19 @@ class SearchController extends Controller
                         ->orWhere('publisher', 'like', "%{$q}%")
                         ->orWhereHas('author', fn($a) => $a->where('name', 'like', "%{$q}%"));
                 })
-                ->orderBy('reviews', 'desc')
                 ->get();
+
+            // تفکیک کتاب‌ها به مستقیم و مرتبط
+            foreach ($allBooks as $book) {
+                $isDirect = mb_strpos($book->title, $q) !== false || 
+                            mb_strpos($book->author->name ?? '', $q) !== false;
+                
+                if ($isDirect) {
+                    $directBooks->push($book);
+                } else {
+                    $relatedBooks->push($book);
+                }
+            }
 
             $authors = Author::where(function ($sub) use ($q) {
                 $sub->where('name', 'like', "%{$q}%")
@@ -39,8 +52,12 @@ class SearchController extends Controller
             })
             ->orderBy('works', 'desc')
             ->get();
+
+            if (auth()->check()) {
+                (new BehaviorTrackingService())->track('search', null, ['q' => $q]);
+            }
         }
 
-return view('search', compact('q', 'books', 'authors'));
+        return view('search', compact('q', 'directBooks', 'relatedBooks', 'authors'));
     }
 }

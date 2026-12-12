@@ -29,49 +29,43 @@
         </div>
     </div>
 
+    <h2 class="section-title" style="margin-top:40px"><span class="dot"></span> 📊 خلاصه فعالیت‌ها</h2>
+    <p class="section-sub" style="margin-bottom:20px">برای مشاهده جزئیات، روی هر بخش کلیک کنید.</p>
+
     <div class="dashboard-grid">
-        <a href="{{ route('profile.orders') }}" class="stat-card" style="text-decoration:none">
+        <a href="{{ route('profile.orders') }}" class="stat-card" style="text-decoration:none; display:flex; flex-direction:column; align-items:flex-start; transition:0.3s" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
             <div class="ico mint">📚</div>
             <div class="n">{{ $purchasedCount }}</div>
-            <div class="l">کتاب خریداری‌شده</div>
+            <div class="l" style="margin-bottom:16px">کتاب خریداری‌شده</div>
+            <span style="margin-top:auto; font-size:0.85rem; color:var(--mint); font-weight:700">مشاهده سفارش‌ها ←</span>
         </a>
-        <a href="{{ route('profile.comments') }}" class="stat-card" style="text-decoration:none">
+
+        <a href="{{ route('profile.comments') }}" class="stat-card" style="text-decoration:none; display:flex; flex-direction:column; align-items:flex-start; transition:0.3s" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
             <div class="ico sun">💬</div>
             <div class="n">{{ $commentsCount }}</div>
-            <div class="l">نظر ثبت‌شده</div>
+            <div class="l" style="margin-bottom:16px">نظر ثبت‌شده</div>
+            <span style="margin-top:auto; font-size:0.85rem; color:var(--sun); font-weight:700">مدیریت نظرات ←</span>
         </a>
-        <a href="{{ route('profile.returns') }}" class="stat-card" style="text-decoration:none">
+
+        <a href="{{ route('profile.returns') }}" class="stat-card" style="text-decoration:none; display:flex; flex-direction:column; align-items:flex-start; transition:0.3s" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
             <div class="ico coral">🔄</div>
             <div class="n">{{ $pendingReturns }}</div>
-            <div class="l">مرجوعی در انتظار</div>
+            <div class="l" style="margin-bottom:16px">مرجوعی در انتظار</div>
+            <span style="margin-top:auto; font-size:0.85rem; color:var(--coral); font-weight:700">پیگیری مرجوعی‌ها ←</span>
         </a>
-        <a href="{{ route('profile.messages') }}" class="stat-card" style="text-decoration:none">
+
+        <a href="{{ route('profile.messages') }}" class="stat-card" style="text-decoration:none; display:flex; flex-direction:column; align-items:flex-start; transition:0.3s" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
             <div class="ico grape">📩</div>
             <div class="n">{{ $unreadReplies }}</div>
-            <div class="l">پیام پاسخ‌داده‌شده</div>
+            <div class="l" style="margin-bottom:16px">پیام پاسخ‌داده‌شده</div>
+            <span style="margin-top:auto; font-size:0.85rem; color:var(--grape); font-weight:700">مشاهده پیام‌ها ←</span>
         </a>
-    </div>
 
-    <div class="admin-grid" style="margin-top:30px">
-        <a href="{{ route('profile.orders') }}" class="admin-card">
-            <div class="admin-card-icon" style="background:var(--grad-cool)">📦</div>
-            <h3>سفارش‌های من</h3>
-            <p>مشاهده و پیگیری سفارش‌ها</p>
-        </a>
-        <a href="{{ route('profile.returns') }}" class="admin-card">
-            <div class="admin-card-icon" style="background:var(--grad-warm)">🔄</div>
-            <h3>درخواست‌های مرجوعی</h3>
-            <p>پیگیری وضعیت مرجوعی‌ها</p>
-        </a>
-        <a href="{{ route('profile.comments') }}" class="admin-card">
-            <div class="admin-card-icon" style="background:var(--grad-magic)">💬</div>
-            <h3>نظرات من</h3>
-            <p>مدیریت نظرات و حذف آن‌ها</p>
-        </a>
-        <a href="{{ route('profile.messages') }}" class="admin-card">
-            <div class="admin-card-icon" style="background:linear-gradient(135deg,#0284c7,#1e3a8a)">📩</div>
-            <h3>پیام‌های من</h3>
-            <p>مشاهده پاسخ‌های پشتیبانی</p>
+        <a href="{{ route('profile.wishlist') }}" class="stat-card" style="text-decoration:none; display:flex; flex-direction:column; align-items:flex-start; transition:0.3s" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
+            <div class="ico" style="background:var(--coral-l); color:var(--coral-d);">❤️</div>
+            <div class="n">{{ $wishlistCount ?? 0 }}</div>
+            <div class="l" style="margin-bottom:16px">کتاب در علاقه‌مندی‌ها</div>
+            <span style="margin-top:auto; font-size:0.85rem; color:var(--coral-d); font-weight:700">مشاهده علاقه‌مندی‌ها ←</span>
         </a>
     </div>
 

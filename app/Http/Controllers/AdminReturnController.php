@@ -24,9 +24,9 @@ class AdminReturnController extends Controller
         $return->status = $request->status;
         $return->admin_note = $request->admin_note;
 
-        if (in_array($request->status, ['approved', 'rejected'])) {
-            $return->resolved_at = now();
-        }
+        $return->resolved_at = in_array($request->status, ['approved', 'rejected'], true)
+            ? now()
+            : null;
 
         $return->save();
 

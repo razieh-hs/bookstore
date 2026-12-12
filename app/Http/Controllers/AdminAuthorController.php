@@ -4,9 +4,15 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Author;
+use Illuminate\Support\Facades\Cache;
 
 class AdminAuthorController extends Controller
 {
+    private function invalidateRecommender(): void
+    {
+        Cache::forget('recommender_model_v3');
+    }
+
     public function index()
     {
         $authors = Author::all();
@@ -54,6 +60,7 @@ class AdminAuthorController extends Controller
             : [];
 
         Author::create($data);
+        $this->invalidateRecommender();
         return back()->with('success', 'نویسنده اضافه شد.');
     }
 
@@ -85,26 +92,24 @@ class AdminAuthorController extends Controller
             'spouse' => 'nullable|string',
         ]);
 
-        if ($request->filled('biography')) {
-            $data['biography'] = array_filter(array_map('trim', explode("\n", $request->input('biography'))));
-        }
-        if ($request->filled('quotes')) {
-            $data['quotes'] = array_filter(array_map('trim', explode("\n", $request->input('quotes'))));
-        }
-        if ($request->filled('awards')) {
-            $data['awards'] = array_filter(array_map('trim', explode("\n", $request->input('awards'))));
-        }
-        if ($request->filled('facts')) {
-            $data['facts'] = array_filter(array_map('trim', explode("\n", $request->input('facts'))));
+        foreach (['biography', 'quotes', 'awards', 'facts'] as $field) {
+            if ($request->has($field)) {
+                $raw = trim((string) $request->input($field, ''));
+                $data[$field] = $raw === ''
+                    ? []
+                    : array_values(array_filter(array_map('trim', explode("\n", $raw))));
+            }
         }
 
         $author->update($data);
+        $this->invalidateRecommender();
         return back()->with('success', 'نویسنده ویرایش شد.');
     }
 
     public function destroy($id)
     {
         Author::findOrFail($id)->delete();
+        $this->invalidateRecommender();
         return back()->with('success', 'نویسنده حذف شد.');
     }
 }

@@ -21,15 +21,46 @@ function saveCart(cart) {
     localStorage.setItem('cart', JSON.stringify(cart));
     updateCartBadge();
     if (document.getElementById('cartLayout')) {
-        renderCartPage(); 
+        renderCartPage();
     }
 }
 
 function updateCartBadge(){
+    const el = document.getElementById('cartCount');
+    
+    // اگر کاربر لاگین نیست، سبد خرید پاک شود و مخفی بماند
+    if (!window.userLoggedIn) {
+        localStorage.removeItem('cart');
+        if (el) el.style.display = 'none';
+        return;
+    }
+
     const cart = getCart();
     const n = cart.reduce((s,i) => s + i.qty, 0);
-    const el = document.getElementById('cartCount');
-    if(el) el.textContent = toFa(n);
+    
+    if (el) {
+        if (n > 0) {
+            el.textContent = toFa(n);
+            el.style.display = 'block'; 
+        } else {
+            el.style.display = 'none';
+        }
+    }
+}
+
+function trackBehavior(action, bookId) {
+    if (!window.userLoggedIn) return;
+    const csrf = document.querySelector('meta[name="csrf-token"]');
+    if (!csrf) return;
+    fetch('/track-behavior', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': csrf.content,
+            'Accept': 'application/json',
+        },
+        body: JSON.stringify({ action: action, book_id: bookId || null }),
+    }).catch(() => {});
 }
 
 function addToCart(id){
@@ -42,6 +73,7 @@ function addToCart(id){
     if(item) item.qty++;
     else cart.push({id, qty:1});
     saveCart(cart);
+    trackBehavior('cart_add', id);
     toast('به سبد خرید اضافه شد ✅');
 }
 
@@ -49,6 +81,7 @@ function removeFromCart(id) {
     let cart = getCart();
     cart = cart.filter(i => i.id !== id);
     saveCart(cart);
+    trackBehavior('cart_remove', id);
     toast('از سبد خرید حذف شد', 'warn');
 }
 
@@ -56,13 +89,14 @@ function updateQty(id, delta) {
     let cart = getCart();
     const item = cart.find(i => i.id === id);
     if (!item) return;
-    
     item.qty += delta;
     if (item.qty <= 0) {
         removeFromCart(id);
         return;
     }
     saveCart(cart);
+    if (delta > 0) trackBehavior('cart_add', id);
+    else trackBehavior('cart_remove', id);
 }
 
 function toggleWishlist(id){
@@ -72,9 +106,44 @@ function toggleWishlist(id){
     }
     let w = JSON.parse(localStorage.getItem('wish') || '[]');
     const i = w.indexOf(id);
-    if(i >= 0){ w.splice(i,1); toast('حذف شد', 'warn'); }
-    else { w.push(id); toast('اضافه شد ❤️'); }
+    if(i >= 0){
+        w.splice(i,1);
+        trackBehavior('wishlist_remove', id);
+        toast('حذف شد', 'warn');
+    }
+    else {
+        w.push(id);
+        trackBehavior('wishlist_add', id);
+        toast('اضافه شد ❤️');
+    }
     localStorage.setItem('wish', JSON.stringify(w));
+}
+
+function excludeBook(bookId, isRestoring = false) {
+    const msg = isRestoring 
+        ? 'این کتاب رو به سلیقه‌ت برگردونیم؟ پیشنهادها دوباره محاسبه می‌شن.' 
+        : 'این کتاب رو از علاقه‌مندی‌هات حذف کنیم؟ سلیقه‌ت دوباره محاسبه می‌شه.';
+        
+    if (!confirm(msg)) return;
+    
+    const csrf = document.querySelector('meta[name="csrf-token"]');
+    if (!csrf) return;
+    fetch('/exclude-book', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': csrf.content,
+            'Accept': 'application/json',
+        },
+        body: JSON.stringify({ book_id: bookId }),
+    })
+    .then(r => r.json())
+    .then(() => {
+        window.location.reload();
+    })
+    .catch(() => {
+        toast('خطا در انجام عملیات', 'warn');
+    });
 }
 
 function renderCartPage() {
@@ -133,13 +202,12 @@ function renderCartPage() {
     });
 
     container.innerHTML = html;
-    
+
     document.getElementById('cartTotal').textContent = toFa(total.toLocaleString('en-US')) + ' تومان';
     const finalTotal = total > 0 ? total + 45000 : 0;
     document.getElementById('finalTotal').textContent = toFa(finalTotal.toLocaleString('en-US')) + ' تومان';
 }
 
-// =============== ابزارها ===============
 function toast(msg, type = 'success'){
     const wrap = document.getElementById('toastWrap');
     if(!wrap) return;

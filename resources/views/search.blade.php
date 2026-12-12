@@ -16,19 +16,18 @@
         <div style="text-align:center;margin:32px 0 12px">
             <p style="color:var(--ink-soft);font-size:1.05rem">
                 نتایج برای: <strong style="color:var(--mint)">«{{ $q }}»</strong>
-                — {{ $books->count() + $authors->count() }} نتیجه
+                — {{ ($directBooks->count() ?? 0) + ($relatedBooks->count() ?? 0) + ($authors->count() ?? 0) }} نتیجه
             </p>
         </div>
 
-        @if($books->count() > 0 || $authors->count() > 0)
+        @if($directBooks->count() > 0 || $relatedBooks->count() > 0 || $authors->count() > 0)
 
-            @if($books->count() > 0)
+            @if($directBooks->count() > 0)
                 <div class="section-head" style="margin-top:40px">
-                    <h2 class="section-title"><span class="dot"></span> 📚 کتاب‌ها ({{ $books->count() }})</h2>
-                    <a href="{{ route('books.index') }}?q={{ urlencode($q) }}" class="btn btn-ghost btn-sm">مشاهده در فروشگاه</a>
+                    <h2 class="section-title"><span class="dot"></span> 📚 آثار مستقیم ({{ $directBooks->count() }})</h2>
                 </div>
                 <div class="book-grid">
-                    @include('partials.book-card-list', ['books' => $books->take(12)])
+                    @include('partials.book-card-list', ['books' => $directBooks])
                 </div>
             @endif
 
@@ -38,6 +37,16 @@
                 </div>
                 <div class="author-grid">
                     @include('partials.author-card-list', ['authors' => $authors])
+                </div>
+            @endif
+
+            @if($relatedBooks->count() > 0)
+                <div class="section-head" style="margin-top:60px; flex-direction:column; align-items:flex-start; gap:8px">
+                    <h2 class="section-title"><span class="dot" style="background:var(--sun); box-shadow:0 0 12px rgba(245,158,11,.5)"></span> 🔍 کتاب‌هایی که به این موضوع اشاره کرده‌اند ({{ $relatedBooks->count() }})</h2>
+                    <p class="section-sub" style="margin-bottom:20px">این کتاب‌ها توی توضیحات یا متن خودشون به «{{ $q }}» اشاره کرده‌اند:</p>
+                </div>
+                <div class="book-grid" style="opacity: 0.9;">
+                    @include('partials.book-card-list', ['books' => $relatedBooks])
                 </div>
             @endif
 
